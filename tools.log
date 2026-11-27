@@ -1,0 +1,16 @@
+﻿git version 2.56.1.windows.1
+Python 3.14.4
+cmake version 4.5.1
+GNU Make 3.81
+arm-none-eabi-gcc.exe (Arm GNU Toolchain 15.3.Rel1 (Build arm-15.149)) 15.3.1 20260627
+code 1.147.0
+picotool v2.3.0 (Windows, GNU-16.1.0, Release)
+git : fatal: cannot change to 'C:\Repositories\pico\pico-sdk\': No such file or directory
+строка:8 знак:17
++     "pico-sdk $(git -C $env:PICO_SDK_PATH describe --tags)"
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fatal: cannot c...le or directory:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+pico-sdk 
+PICO_SDK_PATH=C:\Repositories\pico\pico-sdk\
