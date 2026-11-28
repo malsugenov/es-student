@@ -3,7 +3,7 @@ name: 1.2.2 Светодиод и кнопка
 on:
   push:
     paths:
-      - '122-led-button/**'
+      - '122-led-button-reg/**'
       - '.github/workflows/check-1-2-2.yml'
   workflow_dispatch:
 
