@@ -12,24 +12,25 @@ add_compile_options(-Wall)
 add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
 target_compile_definitions(profiling PUBLIC PROFILING_ENABLED=1)
 
-add_executable(${PROJECT_NAME}
-    main.c
-    api/api.c
-    led-task/led-task.c
-    button-task/button-task.c
-    pi-task/pi-task.c
+add_library(platform STATIC platform/platform.c)
+target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(platform PRIVATE pico_stdlib)
+
+add_library(logic STATIC
+    logic/api/api.c
+    logic/api/api-callbacks.c
+    logic/led-task/led-task.c
+    logic/button-task/button-task.c
+    logic/pi-task/pi-task.c
+)
+target_include_directories(logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/logic)
+target_link_libraries(logic
+    PUBLIC stdio_text_protocol
+    PRIVATE platform systime device profiling
 )
 
-target_include_directories(${PROJECT_NAME} PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/api
-    ${CMAKE_CURRENT_SOURCE_DIR}/led-task
-    ${CMAKE_CURRENT_SOURCE_DIR}/button-task
-    ${CMAKE_CURRENT_SOURCE_DIR}/pi-task
-)
-
-target_link_libraries(${PROJECT_NAME} pico_stdlib stdio_text_protocol systime profiling device logging)
-
+add_executable(${PROJECT_NAME} main.c)
+target_link_libraries(${PROJECT_NAME} logic platform profiling logging pico_stdlib)
 pico_enable_stdio_usb(${PROJECT_NAME} 1)
 pico_enable_stdio_uart(${PROJECT_NAME} 0)
 pico_add_extra_outputs(${PROJECT_NAME})

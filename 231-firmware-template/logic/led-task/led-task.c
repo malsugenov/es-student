@@ -1,10 +1,8 @@
-#include "led-task.h"
+#include "led-task/led-task.h"
 
-#include "hardware/gpio.h"
-#include "pico/stdlib.h"
+#include "platform/platform.h"
 #include "systime/systime.h"
 
-static const uint LED_PIN = PICO_DEFAULT_LED_PIN;
 static led_state_t led_state;
 static uint32_t period_ms;
 static uint64_t half_period_us;
@@ -14,15 +12,11 @@ static bool led_level;
 static void set_level(bool on)
 {
     led_level = on;
-    gpio_put(LED_PIN, on);
+    platform_led_set(on);
 }
 
 void led_task_init(void)
 {
-    gpio_init(LED_PIN);
-    gpio_put(LED_PIN, false);
-    gpio_set_dir(LED_PIN, GPIO_OUT);
-
     led_task_set_period_ms(1000);
     led_task_set_state(LED_STATE_OFF);
     led_task_set_state(LED_STATE_BLINK);
