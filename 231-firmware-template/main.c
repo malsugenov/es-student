@@ -6,12 +6,14 @@
 #include "profiling.h"
 #include "stdio-text-protocol.h"
 #include "led-task.h"
+#include "button-task.h"
 
 int main(void)
 {
     stdio_init_all();
     stdio_text_protocol_init();
     led_task_init();
+    button_task_init();
     profiling_init();
     log_version();
 
@@ -19,6 +21,7 @@ int main(void)
     {
         profiling_iteration();
         led_task_handle();
+        button_task_handle();
 
         const command_t *command = stdio_text_protocol_handle();
         if (command != NULL)

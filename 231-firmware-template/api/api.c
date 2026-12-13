@@ -10,6 +10,7 @@
 #include "pico/stdlib.h"
 #include "profiling.h"
 #include "led-task.h"
+#include "button-task.h"
 
 typedef struct
 {
@@ -96,6 +97,13 @@ static void cmd_led_period(const command_t *command)
     print_led();
 }
 
+static void cmd_button(const command_t *command)
+{
+    (void)command;
+    printf("button: %s, presses %" PRIu32 "\n",
+           button_task_is_pressed() ? "pressed" : "released", button_task_get_press_count());
+}
+
 static double calc_pi(uint32_t terms)
 {
     double sum = 0.0;
@@ -150,6 +158,7 @@ static const api_command_t api_commands[] = {
     { "led_disable", "turn the LED off", cmd_led_disable },
     { "led_blink", "blink the LED", cmd_led_blink },
     { "led_period", "<period_ms> set the blink period", cmd_led_period },
+    { "button", "button state and press count", cmd_button },
     { "calc_pi", "calculate pi: calc_pi [terms]", cmd_calc_pi },
     { "main_time_exec", "superloop iteration: average and maximum", cmd_main_time_exec },
     { "main_time_reset", "reset maximum iteration", cmd_main_time_reset },
