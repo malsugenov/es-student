@@ -1,5 +1,5 @@
-#include "pico/stdlib.h"
-#include "hardware/gpio.h"
+#include <stdio.h>
+
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
 
@@ -16,6 +16,8 @@ bool get_button_debounce(uint pin)
 
 int main()
 {
+    stdio_init_all();
+
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
     gpio_init(BUTTON_PIN);
@@ -33,6 +35,7 @@ int main()
         {
             led = !led;
             gpio_put(LED_PIN, led);
+            printf("led %s\n", led ? "on" : "off");
         }
 
         previous = current;
