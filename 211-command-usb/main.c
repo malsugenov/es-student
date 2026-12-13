@@ -7,6 +7,7 @@
 #include "device.h"
 #include "led.h"
 #include "log.h"
+#include "memory.h"
 
 #define LINE_SIZE 32
 
@@ -50,12 +51,18 @@ static void cmd_ping(void)
     printf("pong\n");
 }
 
+static void cmd_mem_info(void)
+{
+    mem_info();
+}
+
 const struct command_t commands[] = {
     { "enable", cmd_enable },
     { "disable", cmd_disable },
     { "info", cmd_info },
     { "version", cmd_version },
     { "ping", cmd_ping },
+    { "mem_info", cmd_mem_info },
 };
 
 static void handle_command(const char *command)
