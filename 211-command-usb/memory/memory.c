@@ -2,11 +2,23 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 
+#include "command.h"
+#include "device.h"
+#include "hardware/gpio.h"
 #include "hardware/regs/addressmap.h"
+#include "hardware/regs/sio.h"
+#include "led.h"
 #include "pico/stdlib.h"
 
 #define RP2040_ROM_SIZE_BYTES (16u * 1024u)
+#define VECTOR_TABLE 0x10000100u
+
+int main(void);
+
+static uint32_t data_variable = 100;
+static uint32_t bss_variable;
 
 extern char __flash_binary_start;
 extern char __flash_binary_end;
@@ -70,4 +82,63 @@ void mem_info(void)
            (unsigned)(data_size + bss_size), (unsigned)data_size, (unsigned)bss_size);
     printf("  ram free    %8u for heap and %u for stack\n",
            (unsigned)(heap_end - bss_end), (unsigned)(stack_end - stack_start));
+}
+
+void fw_info(void)
+{
+    ++data_variable;
+    ++bss_variable;
+
+    const uintptr_t main_address = (uintptr_t)main;
+    const uintptr_t fw_info_address = (uintptr_t)fw_info;
+    const uint16_t *const main_code = (const uint16_t *)(main_address & ~1u);
+    const uint16_t *const fw_info_code = (const uint16_t *)(fw_info_address & ~1u);
+    const uint32_t stack_variable = 1946;
+    uint32_t *heap_variable = malloc(sizeof(*heap_variable));
+    if (heap_variable != NULL)
+    {
+        *heap_variable = 1951;
+    }
+
+    printf("object          address     value\n");
+    printf("main            0x%08x  0x%04x\n", (unsigned)main_address, (unsigned)*main_code);
+    printf("fw_info         0x%08x  0x%04x\n", (unsigned)fw_info_address, (unsigned)*fw_info_code);
+    printf("commands        0x%08x\n", (unsigned)(uintptr_t)commands);
+    for (uint i = 0; i < command_count; ++i)
+    {
+        printf("- %-13s 0x%08x\n", commands[i].name, (unsigned)(uintptr_t)commands[i].handler);
+    }
+    printf("DEVICE_PROJECT  0x%08x  %s\n", (unsigned)(uintptr_t)DEVICE_PROJECT, DEVICE_PROJECT);
+    printf("DEVICE_BOARD    0x%08x  %s\n", (unsigned)(uintptr_t)DEVICE_BOARD, DEVICE_BOARD);
+    printf("data_variable   0x%08x  %u\n", (unsigned)(uintptr_t)&data_variable, (unsigned)data_variable);
+    printf("bss_variable    0x%08x  %u\n", (unsigned)(uintptr_t)&bss_variable, (unsigned)bss_variable);
+    printf("stack_variable  0x%08x  %u\n", (unsigned)(uintptr_t)&stack_variable, (unsigned)stack_variable);
+    if (heap_variable != NULL)
+    {
+        printf("heap_variable   0x%08x  %u\n", (unsigned)(uintptr_t)heap_variable, (unsigned)*heap_variable);
+        free(heap_variable);
+    }
+    else
+    {
+        printf("heap_variable   allocation failed\n");
+    }
+}
+
+void boot_info(void)
+{
+    const uint32_t *const vectors = (const uint32_t *)VECTOR_TABLE;
+    const uint32_t stack_top = vectors[0];
+    const uint32_t reset_handler = vectors[1];
+    const volatile uint32_t *const gpio_in = (const volatile uint32_t *)(SIO_BASE + SIO_GPIO_IN_OFFSET);
+    const uint pin = led_pin();
+    const uint32_t led_bit = (*gpio_in >> pin) & 1u;
+    const bool sdk_level = gpio_get(pin);
+
+    printf("vector table   0x%08x\n", (unsigned)VECTOR_TABLE);
+    printf("  stack top    0x%08x\n", (unsigned)stack_top);
+    printf("  reset        0x%08x\n", (unsigned)reset_handler);
+    printf("  reset (even) 0x%08x\n", (unsigned)(reset_handler & ~1u));
+    printf("gpio in        0x%08x\n", (unsigned)(uintptr_t)gpio_in);
+    printf("  led bit      %u\n", (unsigned)led_bit);
+    printf("  gpio_get     %u\n", (unsigned)sdk_level);
 }

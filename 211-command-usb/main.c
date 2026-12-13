@@ -56,6 +56,21 @@ static void cmd_mem_info(void)
     mem_info();
 }
 
+static void cmd_fw_info(void)
+{
+    fw_info();
+}
+
+static void cmd_dev_info(void)
+{
+    dev_info();
+}
+
+static void cmd_boot_info(void)
+{
+    boot_info();
+}
+
 const struct command_t commands[] = {
     { "enable", cmd_enable },
     { "disable", cmd_disable },
@@ -63,11 +78,16 @@ const struct command_t commands[] = {
     { "version", cmd_version },
     { "ping", cmd_ping },
     { "mem_info", cmd_mem_info },
+    { "fw_info", cmd_fw_info },
+    { "dev_info", cmd_dev_info },
+    { "boot_info", cmd_boot_info },
 };
+
+const uint command_count = sizeof(commands) / sizeof(commands[0]);
 
 static void handle_command(const char *command)
 {
-    for (uint i = 0; i < COMMAND_COUNT; ++i)
+    for (uint i = 0; i < command_count; ++i)
     {
         if (strcmp(command, commands[i].name) == 0)
         {
