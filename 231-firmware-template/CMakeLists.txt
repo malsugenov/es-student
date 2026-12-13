@@ -8,10 +8,12 @@ include(pico_sdk_import.cmake)
 project(231_firmware_template)
 pico_sdk_init()
 
+add_compile_options(-Wall)
+
 add_executable(${PROJECT_NAME}
     main.c
     api/api.c
-    led/led.c
+    led-task/led-task.c
     stdio-text-protocol/stdio-text-protocol.c
     profiling/profiling.c
     device/device.c
@@ -21,7 +23,7 @@ add_executable(${PROJECT_NAME}
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/api
-    ${CMAKE_CURRENT_SOURCE_DIR}/led
+    ${CMAKE_CURRENT_SOURCE_DIR}/led-task
     ${CMAKE_CURRENT_SOURCE_DIR}/stdio-text-protocol
     ${CMAKE_CURRENT_SOURCE_DIR}/profiling
     ${CMAKE_CURRENT_SOURCE_DIR}/device
