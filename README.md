@@ -6,3 +6,4 @@
 [![2.3.1 Протокол и API](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-1.yml/badge.svg)](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-1.yml)
 [![2.3.2 Задача светодиода](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-2.yml/badge.svg)](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-2.yml)
 [![2.3.3 Кнопка без ожидания](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-3.yml/badge.svg)](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-3.yml)
+[![2.3.4 Расчёт по шагам](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-4.yml/badge.svg)](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-4.yml)
