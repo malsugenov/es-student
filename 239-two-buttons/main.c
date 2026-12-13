@@ -24,8 +24,8 @@ int main(void)
     platform_init();
     stdio_text_protocol_init();
     led_task_init();
-    button_task_init(PLATFORM_BUTTON_LED, led_task_next_state);
-    button_task_init(PLATFORM_BUTTON_PERIOD, led_task_next_period);
+    button_task_init(PLATFORM_BUTTON_LED, led_task_next_state, led_task_blink);
+    button_task_init(PLATFORM_BUTTON_PERIOD, led_task_next_period, NULL);
     LOG_INF("%s %s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
 
     profiling_stopwatch_init(STOPWATCH_LOOP, "loop");
