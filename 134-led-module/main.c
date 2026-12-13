@@ -1,5 +1,6 @@
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
+#include "device.h"
 #include "led.h"
 #include "log.h"
 
@@ -27,6 +28,10 @@ void handle_command(int command)
 
         case 'v':
             log_version();
+            return;
+
+        case 'i':
+            device_info();
             return;
 
         default:
@@ -64,7 +69,10 @@ int main(void)
         int command = getchar_timeout_us(0);
         if (command != PICO_ERROR_TIMEOUT)
         {
-            LOG_DBG("got %c\n", command);
+            if (command != 'i')
+            {
+                LOG_DBG("got %c\n", command);
+            }
             handle_command(command);
         }
     }
