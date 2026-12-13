@@ -2,28 +2,14 @@
 
 #include "hardware/gpio.h"
 #include "pico/stdlib.h"
+#include "systime/systime.h"
+
 static const uint LED_PIN = PICO_DEFAULT_LED_PIN;
 static led_state_t led_state;
 static uint32_t period_ms;
 static uint64_t half_period_us;
 static uint64_t last_toggle_us;
 static bool led_level;
-
-static bool period_elapsed(uint64_t *last_us, uint64_t period_us)
-{
-    const uint64_t now_us = time_us_64();
-    if (now_us - *last_us < period_us)
-    {
-        return false;
-    }
-
-    *last_us += period_us;
-    if (now_us - *last_us >= period_us)
-    {
-        *last_us = now_us;
-    }
-    return true;
-}
 
 static void set_level(bool on)
 {
@@ -54,7 +40,7 @@ void led_task_set_state(led_state_t state)
         set_level(true);
         break;
     case LED_STATE_BLINK:
-        last_toggle_us = time_us_64();
+        last_toggle_us = systime_us();
         set_level(!led_level);
         break;
     }
@@ -65,7 +51,7 @@ void led_task_handle(void)
     switch (led_state)
     {
     case LED_STATE_BLINK:
-        if (period_elapsed(&last_toggle_us, half_period_us))
+        if (systime_period_elapsed(&last_toggle_us, half_period_us))
         {
             set_level(!led_level);
         }
@@ -90,7 +76,7 @@ bool led_task_set_period_ms(uint32_t new_period_ms)
 
     period_ms = new_period_ms;
     half_period_us = (uint64_t)period_ms * 500u;
-    last_toggle_us = time_us_64();
+    last_toggle_us = systime_us();
     return true;
 }
 

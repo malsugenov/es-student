@@ -2,13 +2,13 @@
 
 #include "api.h"
 #include "button-task.h"
-#include "device.h"
+#include "firmware.h"
 #include "led-task.h"
-#include "log.h"
+#include "logging/log.h"
 #include "pi-task.h"
 #include "pico/stdlib.h"
-#include "profiling.h"
-#include "stdio-text-protocol.h"
+#include "profiling/profiling.h"
+#include "stdio-text-protocol/stdio-text-protocol.h"
 
 enum
 {
@@ -25,7 +25,7 @@ int main(void)
     stdio_text_protocol_init();
     led_task_init();
     button_task_init();
-    LOG_INF("%s %s\n", DEVICE_NAME, FIRMWARE_VERSION);
+    LOG_INF("%s %s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
 
     profiling_stopwatch_init(STOPWATCH_LOOP, "loop");
     profiling_stopwatch_init(STOPWATCH_COMMAND, "command");

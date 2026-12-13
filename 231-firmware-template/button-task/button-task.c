@@ -3,6 +3,8 @@
 #include "hardware/gpio.h"
 #include "led-task.h"
 #include "pico/stdlib.h"
+#include "systime/systime.h"
+
 typedef enum
 {
     BUTTON_RELEASED,
@@ -31,7 +33,7 @@ void button_task_init(void)
 void button_task_handle(void)
 {
     const bool pressed = !gpio_get(BUTTON_PIN);
-    const uint64_t now = time_us_64();
+    const uint64_t now = systime_us();
 
     switch (state)
     {

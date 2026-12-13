@@ -6,9 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "device.h"
-#include "pico/stdlib.h"
-#include "profiling.h"
+#include "device/device.h"
+#include "firmware.h"
+#include "profiling/profiling.h"
+#include "systime/systime.h"
 #include "led-task.h"
 #include "button-task.h"
 #include "pi-task.h"
@@ -45,10 +46,10 @@ static void cmd_info(const command_t *command)
 
     device_info_t info;
     device_get_info(&info);
-    printf("name: %s\n", DEVICE_NAME);
+    printf("name: %s\n", FIRMWARE_NAME);
     printf("version: %s\n", FIRMWARE_VERSION);
-    printf("project: %s\n", DEVICE_PROJECT);
-    printf("repo: %s\n", DEVICE_REPO);
+    printf("project: %s\n", FIRMWARE_PROJECT);
+    printf("repo: %s\n", FIRMWARE_REPO);
     printf("board: %s\n", info.board);
     printf("serial: %s\n", info.serial);
     printf("chip: manufacturer 0x%03" PRIx32 ", part 0x%04" PRIx32 ", revision %" PRIu32 "\n",
@@ -59,7 +60,7 @@ static void cmd_info(const command_t *command)
 static void cmd_uptime(const command_t *command)
 {
     (void)command;
-    printf("uptime: %" PRIu64 " ms\n", time_us_64() / 1000u);
+    printf("uptime: %" PRIu64 " ms\n", systime_ms());
 }
 
 static void print_led(void)
@@ -159,6 +160,7 @@ static void cmd_profiling(const command_t *command)
 {
     (void)command;
 
+#if PROFILING_ENABLED
     for (uint32_t i = 0; i < PROFILING_MAX_STOPWATCHES; ++i)
     {
         profiling_result_t result;
@@ -168,6 +170,9 @@ static void cmd_profiling(const command_t *command)
                    result.name, result.count, result.mean_us, result.max_us);
         }
     }
+#else
+    puts("profiling is disabled in this build");
+#endif
 }
 
 static void cmd_profiling_reset(const command_t *command)

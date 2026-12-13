@@ -1,6 +1,6 @@
 #include "pi-task.h"
 
-#include "pico/stdlib.h"
+#include "systime/systime.h"
 
 // 64 члена по 585 тактов при 125 МГц занимают около 300 мкс.
 static const uint32_t PI_TERMS_PER_CALL = 64;
@@ -22,7 +22,7 @@ bool pi_task_start(uint32_t terms)
     next_term = 0;
     sum = 0.0;
     sign = 1.0;
-    start_us = time_us_64();
+    start_us = systime_us();
     result = (pi_result_t){ .state = PI_RUNNING };
     return true;
 }
@@ -44,7 +44,7 @@ void pi_task_handle(void)
     if (next_term == total_terms)
     {
         result.value = 4.0 * sum;
-        result.elapsed_ms = (time_us_64() - start_us) / 1000u;
+        result.elapsed_ms = (systime_us() - start_us) / 1000u;
         result.state = PI_DONE;
     }
 }
