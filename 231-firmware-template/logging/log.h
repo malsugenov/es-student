@@ -1,26 +1,22 @@
 #pragma once
 
-#include <stdio.h>
-
 #define LOG_LEVEL_ERR 1
 #define LOG_LEVEL_INF 2
 #define LOG_LEVEL_DBG 3
 
 #ifndef LOG_LEVEL
-#define LOG_LEVEL LOG_LEVEL_DBG
+#define LOG_LEVEL LOG_LEVEL_INF
 #endif
 
-void log_version(void);
-void log_prefix(const char *level, const char *function, int line);
+void log_write(const char *level, const char *function, int line, const char *format, ...);
 
-#define LOG_WRITE(required_level, label, ...)                 \
-    do                                                       \
-    {                                                        \
-        if (LOG_LEVEL >= (required_level))                    \
-        {                                                    \
-            log_prefix((label), __func__, __LINE__);           \
-            printf(__VA_ARGS__);                              \
-        }                                                    \
+#define LOG_WRITE(required_level, label, ...)                         \
+    do                                                               \
+    {                                                                \
+        if (LOG_LEVEL >= (required_level))                            \
+        {                                                            \
+            log_write((label), __func__, __LINE__, __VA_ARGS__);       \
+        }                                                            \
     } while (0)
 
 #define LOG_ERR(...) LOG_WRITE(LOG_LEVEL_ERR, "err", __VA_ARGS__)

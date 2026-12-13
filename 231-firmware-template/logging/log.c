@@ -1,12 +1,13 @@
 #include "log.h"
-#include "device.h"
 
-void log_version(void)
-{
-    LOG_INF("%s %s\n", DEVICE_NAME, FIRMWARE_VERSION);
-}
+#include <stdarg.h>
+#include <stdio.h>
 
-void log_prefix(const char *level, const char *function, int line)
+void log_write(const char *level, const char *function, int line, const char *format, ...)
 {
+    va_list args;
+    va_start(args, format);
     printf("%s %s:%d ", level, function, line);
+    vprintf(format, args);
+    va_end(args);
 }

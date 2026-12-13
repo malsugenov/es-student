@@ -2,46 +2,72 @@
 
 #include "pico/stdlib.h"
 
-// При итерации около 2 мкс за секунду проходит примерно 500 000 итераций.
-// Ближайшая степень двойки 2^19 = 524 288, поэтому среднее охватывает около секунды.
-#define AVG_SHIFT 19
-// Единица накопителя среднего равна 1/256 микросекунды.
-#define FRACTION_SHIFT 8
-
-static uint32_t previous_us;
-static uint32_t max_us;
-static uint64_t avg_sum;
-
-void profiling_init(void)
+typedef struct
 {
-    previous_us = time_us_32();
+    const char *name;
+    uint32_t started_us;
+    uint32_t count;
+    uint32_t total_us;
+    uint32_t max_us;
+    bool active;
+} stopwatch_t;
+
+static stopwatch_t stopwatches[PROFILING_MAX_STOPWATCHES];
+
+void profiling_stopwatch_init(uint32_t id, const char *name)
+{
+    if (id < PROFILING_MAX_STOPWATCHES)
+    {
+        stopwatches[id] = (stopwatch_t){ .name = name };
+    }
 }
 
-void profiling_iteration(void)
+void profiling_start(uint32_t id)
 {
-    const uint32_t now_us = time_us_32();
-    const uint32_t iteration_us = now_us - previous_us;
-    previous_us = now_us;
-
-    if (iteration_us > max_us)
+    if (id < PROFILING_MAX_STOPWATCHES && stopwatches[id].name != NULL)
     {
-        max_us = iteration_us;
+        stopwatches[id].started_us = time_us_32();
+        stopwatches[id].active = true;
+    }
+}
+
+void profiling_stop(uint32_t id)
+{
+    if (id >= PROFILING_MAX_STOPWATCHES || !stopwatches[id].active)
+    {
+        return;
     }
 
-    avg_sum = avg_sum - (avg_sum >> AVG_SHIFT) + ((uint64_t)iteration_us << FRACTION_SHIFT);
+    stopwatch_t *stopwatch = &stopwatches[id];
+    const uint32_t elapsed_us = time_us_32() - stopwatch->started_us;
+    stopwatch->active = false;
+    ++stopwatch->count;
+    stopwatch->total_us += elapsed_us;
+    if (elapsed_us > stopwatch->max_us)
+    {
+        stopwatch->max_us = elapsed_us;
+    }
 }
 
-float profiling_avg_us(void)
+bool profiling_get(uint32_t id, profiling_result_t *result)
 {
-    return (float)(avg_sum >> AVG_SHIFT) / (1u << FRACTION_SHIFT);
+    if (id >= PROFILING_MAX_STOPWATCHES || stopwatches[id].name == NULL)
+    {
+        return false;
+    }
+
+    const stopwatch_t *stopwatch = &stopwatches[id];
+    result->name = stopwatch->name;
+    result->count = stopwatch->count;
+    result->mean_us = stopwatch->count ? (double)stopwatch->total_us / stopwatch->count : 0.0;
+    result->max_us = stopwatch->max_us;
+    return true;
 }
 
-uint32_t profiling_max_us(void)
+void profiling_reset(void)
 {
-    return max_us;
-}
-
-void profiling_reset_max(void)
-{
-    max_us = 0;
+    for (uint32_t id = 0; id < PROFILING_MAX_STOPWATCHES; ++id)
+    {
+        stopwatches[id] = (stopwatch_t){ .name = stopwatches[id].name };
+    }
 }
