@@ -1,2 +1,6 @@
 # es-student
 Занятия по инженерной подготовке ант-лаб
+
+## Занятие 2.3
+
+[![2.3.1 Протокол и API](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-1.yml/badge.svg)](https://github.com/malsugenov/es-student/actions/workflows/check-2-3-1.yml)

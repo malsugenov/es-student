@@ -1,0 +1,135 @@
+#include "api.h"
+
+#include <errno.h>
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "device.h"
+#include "pico/stdlib.h"
+#include "profiling.h"
+
+typedef struct
+{
+    const char *name;
+    const char *help;
+    void (*callback)(const command_t *command);
+} api_command_t;
+
+static bool parse_u32(const char *text, uint32_t *value)
+{
+    if (*text < '0' || *text > '9')
+    {
+        return false;
+    }
+
+    char *end;
+    errno = 0;
+    const unsigned long number = strtoul(text, &end, 10);
+    if (*end != '\0' || errno == ERANGE || number > UINT32_MAX)
+    {
+        return false;
+    }
+
+    *value = (uint32_t)number;
+    return true;
+}
+
+static void cmd_info(const command_t *command)
+{
+    (void)command;
+    device_info();
+}
+
+static void cmd_uptime(const command_t *command)
+{
+    (void)command;
+    printf("uptime: %" PRIu64 " ms\n", time_us_64() / 1000u);
+}
+
+static double calc_pi(uint32_t terms)
+{
+    double sum = 0.0;
+    double sign = 1.0;
+    for (uint32_t k = 0; k < terms; ++k)
+    {
+        sum += sign / (2.0 * k + 1.0);
+        sign = -sign;
+    }
+    return 4.0 * sum;
+}
+
+static void cmd_calc_pi(const command_t *command)
+{
+    uint32_t terms = 1000000;
+    if (command->argc > 1 || (command->argc == 1 && !parse_u32(command->argv[0], &terms)))
+    {
+        puts("error: usage calc_pi [terms]");
+        return;
+    }
+    if (terms == 0)
+    {
+        puts("error: terms must be greater than 0");
+        return;
+    }
+
+    const uint64_t start_us = time_us_64();
+    static volatile double result;
+    result = calc_pi(terms);
+    const uint64_t elapsed_ms = (time_us_64() - start_us) / 1000u;
+    printf("pi: %.9f\n", result);
+    printf("time: %" PRIu64 " ms\n", elapsed_ms);
+}
+
+static void cmd_main_time_exec(const command_t *command)
+{
+    (void)command;
+    printf("iteration avg %.2f us, max %u us\n", profiling_avg_us(), (unsigned)profiling_max_us());
+}
+
+static void cmd_main_time_reset(const command_t *command)
+{
+    (void)command;
+    profiling_reset_max();
+    puts("max reset");
+}
+
+static const api_command_t api_commands[] = {
+    { "info", "device passport", cmd_info },
+    { "uptime", "time since reset", cmd_uptime },
+    { "calc_pi", "calculate pi: calc_pi [terms]", cmd_calc_pi },
+    { "main_time_exec", "superloop iteration: average and maximum", cmd_main_time_exec },
+    { "main_time_reset", "reset maximum iteration", cmd_main_time_reset },
+};
+
+static const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
+
+void api_handle(const command_t *command)
+{
+    if (command->truncated)
+    {
+        puts("error: command longer than 63 characters or 4 arguments");
+        return;
+    }
+
+    if (strcmp(command->name, "help") == 0)
+    {
+        printf("%-16s %s\n", "help", "list of commands");
+        for (uint32_t i = 0; i < api_command_count; ++i)
+        {
+            printf("%-16s %s\n", api_commands[i].name, api_commands[i].help);
+        }
+        return;
+    }
+
+    for (uint32_t i = 0; i < api_command_count; ++i)
+    {
+        if (strcmp(command->name, api_commands[i].name) == 0)
+        {
+            api_commands[i].callback(command);
+            return;
+        }
+    }
+    printf("error: unknown command '%s', try help\n", command->name);
+}
